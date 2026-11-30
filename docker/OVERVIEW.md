@@ -17,7 +17,7 @@ MindSpeed-LLM is a distributed training suite for large language models tailored
 
 ## Supported Tags and Dockerfile Links
 
-All MindSpeed-LLM tags follow this format: `v{MindSpeed LLM Version}-cann{CANN Version}-torch_npu{TorchNPU Version}-{ChipType}-{OS}-py{Python Version}`
+Tags of MindSpeed-LLM **26.1.0 and later** follow this format: `v{MindSpeed LLM Version}-cann{CANN Version}-torch_npu{TorchNPU Version}-{ChipType}-{OS}-py{Python Version}`. Historical tags of **26.0.0 and earlier** use a different naming scheme without the `v` prefix and without the CANN and TorchNPU segments; see [Supported Tags](https://gitcode.com/Ascend/MindSpeed-LLM/blob/master/docker/supported_tags.md) for the full list.
 
 | Field | Example Value | Description |
 | ------ | ------ | -------- |
@@ -73,7 +73,7 @@ The `image_build.sh` script supports flexible parameter configuration. Its defau
 | Parameter                 | Description                                  | Default Value |
 |---------------------------|-------------------------------------| ------------ |
 | `-t, --npu-type`          | NPU type: `910b`, `a3`, or `950`                | `910b` |
-| `-o, --os`                | OS：`openeuler24.03`or`ubuntu22.04` | `openeuler24.03` |
+| `-o, --os`                | OS: `openeuler24.03` or `ubuntu22.04` | `openeuler24.03` |
 | `--no-cache`              | Build without using Docker build cache                          | None |
 | `--mindspeed-llm-branch`  |MindSpeed LLM version tag, also used as Git branch name    | `26.2.0` |
 | `--mindspeed-branch`      | MindSpeed version tag, also used as Git branch name        | `26.2.0_core_r0.12.1` |
@@ -142,7 +142,7 @@ The FLA NPU `--soc` value is mapped from the selected NPU type by default:
 | ------ | ------ |
 | `910b` | `ascend910b` |
 | `a3` | `ascend910_93` |
-| `950` | `ascend950` |
+| `950` | `Ascend950` |
 
 Override the mapping if needed:
 

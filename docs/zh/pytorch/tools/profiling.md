@@ -10,7 +10,7 @@ MindSpeed LLM支持基于昇腾芯片采集profiling数据，以提供对模型�
 
 这里给出两组需要追加到训练命令后的参数片段，展示比较常用的使用场景：
 
-- 初步简单分析性能时，可以只采集0号卡的CPU信息，查看通信和计算时间占比，各类算子占比以及算子调度信息，推荐配置如下：
+- 初步简单分析性能时，可以只采集0号卡的CPU信息，查看通信和计算时间占比、各类算子占比以及算子调度信息，推荐配置如下：
 
     ```text
     --profile                            # 打开profiling采集数据开关
@@ -29,7 +29,7 @@ MindSpeed LLM支持基于昇腾芯片采集profiling数据，以提供对模型�
     --profile-step-start  5                         # 从第5步开始采集
     --profile-step-end 6                            # 到第6步结束，不包括第6步
     --profile-ranks 0                               # 采集0号卡的数据
-    --profile-level level1                          # 采集上层应用数据，底层NPU数据，NPU计算算子耗时和通信算子耗时信息，CANN层AscendCL数据信息，NPU AI Core性能指标信息，通信小算子耗时信息
+    --profile-level level1                          # 采集上层应用数据、底层NPU数据、NPU计算算子耗时和通信算子耗时信息、CANN层AscendCL数据信息、NPU AI Core性能指标信息、通信小算子耗时信息
     --profile-with-cpu                              # 采集CPU数据，用于分析通信和调度
     --profile-with-stack                            # 采集指令运行堆栈信息
     --profile-with-memory                           # 采集算子内存信息
@@ -62,7 +62,7 @@ MindSpeed LLM支持基于昇腾芯片采集profiling数据，以提供对模型�
 
 这里给出两种配置示例，展示比较常用的使用场景。在训练配置文件（YAML）的 `training` 字段下添加 profiling 参数：
 
-1. 初步分析性能时，可以只采集0号卡的CPU信息，查看通信和计算时间占比，各类算子占比以及算子调度信息，推荐配置如下：
+1. 初步分析性能时，可以只采集0号卡的CPU信息，查看通信和计算时间占比、各类算子占比以及算子调度信息，推荐配置如下：
 
     ```yaml
     training:
@@ -101,7 +101,7 @@ MindSpeed LLM支持基于昇腾芯片采集profiling数据，以提供对模型�
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `profile` | bool | `false` | 是否启用 profiling |
+| `profile` | bool | `false` | 是否启用profiling |
 | `profile_step_start` | int | `0` | 开始采集的 global step（包含） |
 | `profile_step_end` | int | `-1` | 结束采集的 global step（不包含）；`-1` 表示采集到训练结束 |
 | `profile_ranks` | List[int] | `[-1]` | 要采集的 rank 列表；`[-1]` 表示所有 rank |
@@ -139,7 +139,7 @@ localhost.localdomain_3687609_20260129150104894_ascend_pt
 
 ## 可视化性能分析
 
-以MindStudio Insight工具为例，对采集到的profiling进行分析，请参考[MindStudio Insight安装指南](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/install_guide/mindstudio_insight_install_guide.md)进行工具部署，然后将生成的profiling文件导入到工具中，进行性能的拆解分析。
+以MindStudio Insight工具为例，对采集到的profiling进行分析，请参考[MindStudio Insight安装指南](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/install_guide/mindstudio_insight_install_overview.md)进行工具部署，然后将生成的profiling文件导入到工具中，进行性能的拆解分析。
 
 在这里我们简单介绍MindStudio Insight工具主要使用的几个界面：
 
@@ -163,5 +163,5 @@ localhost.localdomain_3687609_20260129150104894_ascend_pt
 
 > [!NOTE] 说明
 >
-> - 如果想要更多了解工具的使用方法，可以参考MindStudio Insight官方文档中的[MindStudio Insight系统调优](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/system_tuning.md#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E)。
+> - 如果想要更多了解工具的使用方法，可以参考MindStudio Insight官方文档中的[MindStudio Insight系统调优](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/system_tuning/system_tuning_overview.md)。
 > - 如果您希望更加定制化的profiling采集方式，可参考《CANN性能调优工具用户指南》中的“[性能数据采集和自动解析](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0033.html)”章节，通过修改采集代码进行自定义采集和拆解分析。

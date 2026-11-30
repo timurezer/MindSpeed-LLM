@@ -53,28 +53,28 @@ MindSpeed LLM支持镜像安装和源码安装。
 > [!NOTE] 说明
 >
 > - 使用镜像前，请先确认机器型号。最新镜像支持aarch64及X86_64架构，可通过`uname -a`命令确认当前环境是否符合要求。
-> - 镜像已预装配套的CANN 9.1.0软件及TorchNPU 26.1.0插件，可根据需要选用。
+> - 镜像已预装配套的CANN 9.2.0、TorchNPU 26.2.0及Triton-Ascend 3.6.0软件，可根据需要选用。
 > - 若当前环境与提供的镜像不兼容，请选择[方式二：源码安装](#方式二源码安装)。
 > - master分支后续会更新新的镜像，如果需要自定义构建镜像请参见[镜像概述](../../../../docker/OVERVIEW.zh.md)。
 
 1. 获取镜像
 
-   最新镜像均配套[MindSpeed LLM的26.1.0分支](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0)，请按需[获取镜像](https://www.hiascend.com/developer/ascendhub/detail/e26da9266559438b93354792f25b2f4a)。
+   最新镜像均配套[MindSpeed LLM的26.2.0分支](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.2.0)，请按需[获取镜像](https://www.hiascend.com/developer/ascendhub/detail/e26da9266559438b93354792f25b2f4a)。
 
    <!-- npu="950" id1 -->
-   - <term>Ascend 950PR&950DT系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-950-openeuler24.03-py3.12
+   - <term>Ascend 950PR&950DT系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-950-openeuler24.03-py3.12
 
-   - <term>Ascend 950PR&950DT系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-950-ubuntu22.04-py3.12
+   - <term>Ascend 950PR&950DT系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-950-ubuntu22.04-py3.12
    <!-- end id1 -->
    <!-- npu="A3" id2 -->
-   - <term>Atlas A3训练系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-a3-openeuler24.03-py3.12
+   - <term>Atlas A3训练系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-a3-openeuler24.03-py3.12
 
-   - <term>Atlas A3训练系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-a3-ubuntu22.04-py3.12
+   - <term>Atlas A3训练系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-a3-ubuntu22.04-py3.12
    <!-- end id2 -->
    <!-- npu="910b" id3 -->
-   - <term>Atlas A2训练系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12
+   - <term>Atlas A2训练系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-910b-openeuler24.03-py3.12
 
-   - <term>Atlas A2训练系列产品</term>：v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-ubuntu22.04-py3.12
+   - <term>Atlas A2训练系列产品</term>：v26.2.0-cann9.2.0-torch_npu2.10.0.post7-910b-ubuntu22.04-py3.12
    <!-- end id3 -->
 
    ```bash
@@ -106,7 +106,7 @@ MindSpeed LLM支持镜像安装和源码安装。
       -v /etc/ascend_install.info:/etc/ascend_install.info \
       -v /data:/data \
       -v /weights:/weights \
-      mindspeed-llm:v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12 \
+      mindspeed-llm:v26.2.0-cann9.2.0-torch_npu2.10.0.post7-a3-openeuler24.03-py3.12 \
       /bin/bash
    ```
 
@@ -115,7 +115,7 @@ MindSpeed LLM支持镜像安装和源码安装。
    > - 当前默认配置驱动和固件安装在/usr/local/Ascend，如有差异请修改指令路径。
    > - 复制启动命令前，请将-v参数内的/data、/weights两处路径，替换为宿主机本地真实目录，否则容器启动失败。
    > - 当前容器默认初始化NPU驱动和CANN环境信息，如需要安装新的，请自行替换或手动source，详见容器的~/.bashrc。
-   > - “_mindspeed-llm:v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12_”为镜像名称和标签，可根据实际情况修改。可在宿主机执行`docker images`命令查看当前机器上已有的镜像。
+   > - “mindspeed-llm:_v26.2.0-cann9.2.0-torch_npu2.10.0.post7-a3-openeuler24.03-py3.12_”为镜像名称和标签，可根据实际情况修改。可在宿主机执行`docker images`命令查看当前机器上已有的镜像。
 
    **表 2**  参数说明 <a id="table1"></a>
 
@@ -130,7 +130,7 @@ MindSpeed LLM支持镜像安装和源码安装。
     |--privileged|用于解除容器默认权限限制，赋予容器近乎宿主机的权限，保证昇腾驱动调用、npu-smi等工具能够正常与硬件设备交互。|
     |--shm-size|表示指定容器的共享内存（/dev/shm）大小，用户可自行设置，512g为示例值。<br>该值不能超过宿主机剩余的物理内存总量，可使用`free -h`命令查看。|
     |--device|表示将宿主机的设备映射到容器内。每个--device参数将宿主机设备（例如硬件加速卡或其他硬件设备）共享给容器，以便容器可以直接访问。<ul><li>/dev/davinci_manager：davinci相关的管理设备。</li><li>/dev/hisi_hdc：hdc相关管理设备。</li><li>/dev/devmm_svm：内存管理相关设备。</li><li>/dev/davinci*X*：NPU设备，*X*是ID号，如：davinci0。</li></ul>可根据`ll /dev/ \| grep davinci`命令查询device个数及名称，根据需要绑定设备，修改上面命令中的"--device=****"。|
-     |-v|表示将物理机的文件夹映射到容器内的相应目录，以下参数请根据实际路径修改。<ul><li>/usr/local/Ascend/driver：该路径包含硬件驱动程序文件，驱动在宿主机上安装，将其映射到容器中，方可在容器中使用。</li><li>/usr/local/Ascend/firmware：该路径包含硬件固件程序文件，固件在宿主机上安装，将其映射到容器中，方可在容器中使用。</li><li>/usr/local/bin/npu-smi：该路径包含npu-smi等NPU状态查看命令，请根据实际路径修改。</li><li>/usr/local/dcmi：该路径用于挂载dcmi工具。</li><li>/usr/local/Ascend/driver/version.info：该路径包含驱动版本信息文件。</li><li>/etc/ascend_install.info：该路径包含安装版本信息文件。</li><li>/data：该路径为设定数据集挂载的路径，指向保存数据集的目录，使容器能访问数据集。</li><li>/weights：该路径为设定权重挂载的路径，指向保存权重的目录，使容器能访问权重。</li></ul>|
+     |-v|表示将宿主机的文件夹映射到容器内的相应目录，以下参数请根据实际路径修改。<ul><li>/usr/local/Ascend/driver：该路径包含硬件驱动程序文件，驱动在宿主机上安装，将其映射到容器中，方可在容器中使用。</li><li>/usr/local/Ascend/firmware：该路径包含硬件固件程序文件，固件在宿主机上安装，将其映射到容器中，方可在容器中使用。</li><li>/usr/local/bin/npu-smi：该路径包含npu-smi等NPU状态查看命令，请根据实际路径修改。</li><li>/usr/local/dcmi：该路径用于挂载DCMI工具。</li><li>/usr/local/Ascend/driver/version.info：该路径包含驱动版本信息文件。</li><li>/etc/ascend_install.info：该路径包含安装版本信息文件。</li><li>/data：该路径为设定数据集挂载的路径，指向保存数据集的目录，使容器能访问数据集。</li><li>/weights：该路径为设定权重挂载的路径，指向保存权重的目录，使容器能访问权重。</li></ul>|
 
 3. 加载容器并确认环境状态
 
@@ -214,16 +214,26 @@ MindSpeed LLM支持镜像安装和源码安装。
     cd ..
     ```
 
-6. 安装FSDPTurbo加速库
+6. 安装Ascend for TorchAO
+
+    ```shell
+    git clone https://gitcode.com/Ascend/torchao-ascend.git
+    cd torchao-ascend
+    git checkout TorchAO-Ascend-CI-1120
+    pip3 install -e . --no-build-isolation --no-deps
+    cd ..
+    ```
+
+7. 安装FSDPTurbo加速库
 
     ```shell
     git clone https://gitcode.com/Ascend/FSDPTurbo.git
     cd FSDPTurbo
-    pip3 install -e .
+    pip3 install -e . --no-build-isolation --no-deps
     cd ..
     ```
 
-7. 准备MindSpeed LLM及Megatron-LM源码
+8. 准备MindSpeed LLM及Megatron-LM源码
 
     ```shell
     git clone https://gitcode.com/ascend/MindSpeed-LLM.git
@@ -248,6 +258,7 @@ MindSpeed LLM支持镜像安装和源码安装。
 MindSpeed LLM支持通过Git Submodule统一管理三方依赖仓库，便于版本追踪与协同开发。子模块统一放置在`3rdparty/`目录下，其中：
 
 - **MindSpeed**：默认拉取远端master分支最新代码。
+- **torchao-ascend**：固定在tag `TorchAO-Ascend-CI-1120`。
 - **FSDPTurbo**：默认拉取远端main分支最新代码。
 - **Megatron-LM**：固定在tag `core_v0.12.1`。
 
@@ -270,7 +281,7 @@ MindSpeed LLM支持通过Git Submodule统一管理三方依赖仓库，便于版
    >
    > 如需更新Submodule，详见如下操作：
    > - MindSpeed和FSDPTurbo默认跟踪远端最新，初始化时已完成刷新，后续需继续拉取最新提交可执行`git submodule update --init --remote 3rdparty/MindSpeed 3rdparty/FSDPTurbo`。(3rdparty目录下commit可不关注)
-   > - Megatron-LM固定在相应版本，执行`git submodule update --init`会始终检出该版本，不会自动更新。如需切换版本，参见下方章节[（可选）切换子模块版本](#checkout_submodules)。
+   > - Ascend for TorchAO和Megatron-LM固定在相应版本，执行`git submodule update --init`会始终检出该版本，不会自动更新。如需切换版本，参见下方章节[（可选）切换子模块版本](#checkout_submodules)。
 
    源码结构如下：
 
@@ -278,8 +289,9 @@ MindSpeed LLM支持通过Git Submodule统一管理三方依赖仓库，便于版
    MindSpeed-LLM/
    ├── 3rdparty/
    │   ├── MindSpeed/          # 加速库（对应方式二步骤5）
-   │   ├── FSDPTurbo/          # FSDP加速库（对应方式二步骤6）
-   │   └── Megatron-LM/        # Megatron-LM核心代码（对应方式二步骤7）
+   │   ├── torchao-ascend/     # Ascend for TorchAO（对应方式二步骤6）
+   │   ├── FSDPTurbo/          # FSDP加速库（对应方式二步骤7）
+   │   └── Megatron-LM/        # Megatron-LM核心代码（对应方式二步骤8）
    └── ...
    ```
 
@@ -290,6 +302,9 @@ MindSpeed LLM支持通过Git Submodule统一管理三方依赖仓库，便于版
    ```shell
    # 安装MindSpeed依赖
    pip3 install -r 3rdparty/MindSpeed/requirements.txt
+
+   # 安装torchao-ascend
+   pip3 install -e 3rdparty/torchao-ascend --no-build-isolation --no-deps
 
    # 将依赖仓库源码软链接到MindSpeed LLM根目录
    ln -s 3rdparty/MindSpeed/mindspeed mindspeed

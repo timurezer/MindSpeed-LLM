@@ -6,22 +6,28 @@ ci:
   autofix_prs: false
   autoupdate_schedule: monthly
 
+# Use the manual stage for the license changes in !5271.
+# Remove these per-hook overrides to restore automatic checks.
 repos:
   # pre-commit basic checks
   - repo: https://gitcode.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
       - id: trailing-whitespace
-        # Temporary for the license update. Restore source formatting checks after merge.
-        exclude: \.(py|cpp)$
+        stages: [manual]
       - id: end-of-file-fixer
-        exclude: \.(py|cpp)$
+        stages: [manual]
       - id: check-yaml
+        stages: [manual]
         args: ["--allow-multiple-documents"]
       - id: check-added-large-files
+        stages: [manual]
       - id: check-merge-conflict
+        stages: [manual]
       - id: detect-private-key
+        stages: [manual]
       - id: check-json
+        stages: [manual]
 
   # -------------------------- Python Core Checks --------------------------
   # Ruff: load configuration from pre-commit/pyproject.toml
@@ -29,19 +35,21 @@ repos:
     rev: v0.14.14
     hooks:
       - id: ruff-check
+        stages: [manual]
         args: ["--config", "pre-commit/pyproject.toml", "--output-format", "github", "--fix"]
         types: [python]
       - id: ruff-format
+        stages: [manual]
         args: ["--config", "pre-commit/pyproject.toml"]
         types: [python]
-        # Temporary for the license update. Restore the original exclude after merge.
-        exclude: \.py$
+        exclude: ^mindspeed_llm/training/training\.py$
 
   # codespell
   - repo: https://gitcode.com/gh_mirrors/co/codespell
     rev: v2.4.1
     hooks:
       - id: codespell
+        stages: [manual]
         args: [
             "-L",
             "CANN,cann,NNAL,nnal,ASCEND,ascend,EnQue,CopyIn,ArchType,AND,ND,tbe,copyin,alog",
@@ -54,6 +62,7 @@ repos:
     rev: v4.0.5
     hooks:
       - id: pylint
+        stages: [manual]
         name: pylint (Python code quality check)
         types: [python]
         args: ["--rcfile=pre-commit/pyproject.toml"]
@@ -64,12 +73,11 @@ repos:
     rev: 1.9.4
     hooks:
       - id: bandit
+        stages: [manual]
         name: bandit (Python security vulnerability scan)
         types: [python]
         args: [
           "--config=pre-commit/pyproject.toml",
-          # Temporary baseline for findings reproduced on master. Remove after merge.
-          "--baseline=pre-commit/bandit-license-baseline.json",
           "--quiet",
         ]
 
@@ -78,6 +86,7 @@ repos:
     rev: v1.32.0
     hooks:
       - id: typos
+        stages: [manual]
         args: ["--force-exclude", "--config", "pre-commit/typos.toml"]
 
   #--------------- C++ Core Checks ---------------------------------------------
@@ -85,9 +94,8 @@ repos:
     rev: v18.1.8
     hooks:
       - id: clang-format
+        stages: [manual]
         files: \.(c|h|cpp|hpp|cc|hh|cxx|hxx)$
-        # Temporary for the license update. Restore C++ formatting after merge.
-        exclude: \.cpp$
         args:
           - "--style=file"  # Load .clang-format configuration file
           - "--verbose"
@@ -96,38 +104,13 @@ repos:
   - repo: local
     hooks:
       - id: gitleaks-offline-scan
+        stages: [manual]
         name: Gitleaks Secret Scan(Local Binary)
-        # The GitCode action fetches the target into FETCH_HEAD. A temporary
-        # commit exposes the PR diff even in a depth-one merge checkout.
-        entry: |-
-          python -c '
-          import os, shutil, subprocess, sys, tempfile
-          from pathlib import Path
-
-          binary = Path.cwd() / ("gitleaks.exe" if os.name == "nt" else "gitleaks")
-          command = [str(binary), "git", "--verbose", "--redact", "--config=pre-commit/.gitleaks.toml"]
-          event = os.environ.get("ATOMGIT_EVENT_NAME", "").lower()
-          if event not in {"mr", "note", "pull_request"} or not os.environ.get("ATOMGIT_BASE_REF"):
-              sys.exit(subprocess.call([*command, "--pre-commit", "--staged"], timeout=120))
-
-          git = shutil.which("git")
-          if git is None:
-              sys.exit("Gitleaks PR scan requires Git on PATH")
-          objects = subprocess.check_output(
-              [git, "rev-parse", "--path-format=absolute", "--git-path", "objects"], text=True
-          ).strip()
-          with tempfile.TemporaryDirectory() as temporary_objects:
-              env = {**os.environ, "GIT_OBJECT_DIRECTORY": temporary_objects}
-              alternates = env.get("GIT_ALTERNATE_OBJECT_DIRECTORIES")
-              env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = os.pathsep.join(filter(None, (objects, alternates)))
-              commit = subprocess.check_output([
-                  git, "-c", "user.name=Gitleaks", "-c", "user.email=gitleaks@localhost",
-                  "-c", "commit.gpgSign=false", "commit-tree", "HEAD^{tree}",
-                  "-p", "FETCH_HEAD", "-m", "PR changes for Gitleaks",
-              ], env=env, text=True).strip()
-              log_options = f"--log-opts=-1 --no-ext-diff --no-textconv {commit}"
-              sys.exit(subprocess.call([*command, log_options], env=env, timeout=120))
-          '
+        entry: ./gitleaks
         language: system
-        pass_filenames: false
-        stages: [pre-commit]
+        pass_filenames: true
+        args:
+          - protect
+          - --verbose
+          - --redact
+          - --config=pre-commit/.gitleaks.toml

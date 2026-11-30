@@ -1,6 +1,5 @@
 # coding=utf-8
-# Copyright (c) 2023, HUAWEI CORPORATION.  All rights reserved.
-#
+# Copyright 2023 Huawei Technologies Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -150,6 +149,7 @@ def add_data_args(parser):
             'qwen_lf',
             'gpt_oss',
             'deepseek4',
+            'glm52',
         ],
         help='Which template to use for constructing prompts in training.e.g., "qwen"',
     )
@@ -490,8 +490,14 @@ def main():
             )
             params = [args_, subset, tokenizer, splitter]
             params_list.append(params)
-        with multiprocessing.Pool() as pool:
-            sub_idx_files = pool.map(handle_subset, params_list)
+        # Use close+join instead of `with Pool`: Pool.__exit__ terminates forked
+        # workers (which carry torch_npu(acl) background-thread locks copied at
+        # fork time) with SIGTERM, causing a dead-lock / zombie-storm.
+        # pylint: disable-next=consider-using-with
+        pool = multiprocessing.Pool()
+        sub_idx_files = pool.map(handle_subset, params_list)
+        pool.close()
+        pool.join()
 
         output_idx_files = {}
         for key in sub_idx_files[0].keys():

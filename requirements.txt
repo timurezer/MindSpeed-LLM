@@ -11,3 +11,4 @@ tiktoken
 ray
 bitsandbytes-npu-beta
 mistral_common
+torchao==0.18.0

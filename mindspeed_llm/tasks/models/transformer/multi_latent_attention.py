@@ -1,5 +1,4 @@
 # Copyright 2024 Huawei Technologies Co., Ltd.
-
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -992,6 +991,10 @@ class CustomMLASelfAttention(SelfAttention):
                         args.index_topk,
                     )
 
+                if args.shape_order == 'TND':
+                    assert bsz == 1, "TND packing requires micro-batch-size == 1"
+                    topk_indices = topk_indices.transpose(0, 1).contiguous()
+
                 s, b, _ = dsa_hidden_states.size()
                 attention_mask = self.dsa_indexer.generate_sparse_mask(
                     topk_indices, attention_mask, (b, s, s), dsa_hidden_states.dtype, dsa_hidden_states.device
@@ -1137,7 +1140,7 @@ class CustomMLASelfAttention(SelfAttention):
                             key_rope=key[1],
                             actual_seq_qlen=None if packed_seq_params is None else packed_seq_params.cu_seqlens_q,
                             actual_seq_klen=None if packed_seq_params is None else packed_seq_params.cu_seqlens_kv,
-                            layout='BSND',
+                            layout='TND' if args.shape_order == 'TND' else 'BSND',
                         )
                     loss *= args.indexer_loss_coeff
                 else:

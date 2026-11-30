@@ -1,8 +1,8 @@
-# Copyright 2024 Huawei Technologies Co., Ltd.
 # Copyright (c) 2024, NVIDIA CORPORATION. All rights reserved.
 # Modifications Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
 # Modification description：Modify DistributedOptimizer for MindIo.
 
+# Copyright 2024 Huawei Technologies Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -576,6 +576,11 @@ class TTPReplicaOptimizer(DistributedOptimizer):
 
     def state_dict_memory(self):
         return self.state_dict()
+
+    def load_state_dict(self, state_dict):
+        if len(self.optimizer.state) == 0 and self.init_state_fn is not None:
+            self.init_state_fn(self.optimizer, self.config)
+        super().load_state_dict(state_dict)
 
     def load_state_dict_memory(self, state_dict):
         self.load_state_dict(state_dict)
