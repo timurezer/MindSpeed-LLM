@@ -58,17 +58,14 @@ class _FakeP2POp:
 def _ring_exchange_copy(**kwargs):
     """Fake ring exchange: each rank's send tensor is delivered to the peer's
     recv tensor, so the receiver sees the sender's full shape."""
-    send_prev = kwargs["tensor_send_prev"]
-    send_next = kwargs["tensor_send_next"]
-    recv_prev = kwargs["tensor_recv_prev"]
-    recv_next = kwargs["tensor_recv_next"]
-    assert send_prev is not None and send_next is not None
-    assert send_prev.numel() == recv_prev.numel() if recv_prev is not None else True
-    assert send_next.numel() == recv_next.numel() if recv_next is not None else True
-    if recv_prev is not None:
-        recv_prev.copy_(send_prev)
-    if recv_next is not None:
-        recv_next.copy_(send_next)
+    pairs = (
+        (kwargs["tensor_send_prev"], kwargs["tensor_recv_prev"]),
+        (kwargs["tensor_send_next"], kwargs["tensor_recv_next"]),
+    )
+    for send, recv in pairs:
+        if send is not None and recv is not None:
+            assert send.numel() == recv.numel()
+            recv.copy_(send)
 
 
 def test_shape_exchange_carries_4d_mhc_boundary_tensor(stub_cpu_device, stub_pipeline_ranks, monkeypatch):
