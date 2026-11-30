@@ -45,6 +45,16 @@ def _set_enable_mhc(monkeypatch, enabled):
     monkeypatch.setattr(mhc, "get_args", lambda: SimpleNamespace(enable_mhc=enabled))
 
 
+class _FakeP2POp:
+    """P2POp construction checks the default process group; we only need the
+    tensor each op carries, so record it without touching torch.distributed."""
+
+    def __init__(self, op, tensor, peer):
+        self.op = op
+        self.tensor = tensor
+        self.peer = peer
+
+
 def _ring_exchange_copy(**kwargs):
     """Fake ring exchange: each rank's send tensor is delivered to the peer's
     recv tensor, so the receiver sees the sender's full shape."""
@@ -63,7 +73,7 @@ def _ring_exchange_copy(**kwargs):
 
 def test_shape_exchange_carries_4d_mhc_boundary_tensor(stub_cpu_device, stub_pipeline_ranks, monkeypatch):
     _set_enable_mhc(monkeypatch, True)
-    monkeypatch.setattr(torch.distributed, "ring_exchange", _ring_exchange_copy)
+    monkeypatch.setattr(torch.distributed, "ring_exchange", _ring_exchange_copy, raising=False)
 
     send_prev = torch.zeros(4, 2, 4, 32)  # [s, b, hc_mult, hidden]
     send_next = torch.zeros(3, 2, 4, 32)
@@ -77,7 +87,7 @@ def test_shape_exchange_carries_4d_mhc_boundary_tensor(stub_cpu_device, stub_pip
 
 def test_shape_exchange_stays_3d_without_mhc(stub_cpu_device, stub_pipeline_ranks, monkeypatch):
     _set_enable_mhc(monkeypatch, False)
-    monkeypatch.setattr(torch.distributed, "ring_exchange", _ring_exchange_copy)
+    monkeypatch.setattr(torch.distributed, "ring_exchange", _ring_exchange_copy, raising=False)
 
     send_next = torch.zeros(3, 2, 32)  # [s, b, hidden]
     recv_prev_shape, recv_next_shape = mhc.communicate_shapes_in_mhc(
@@ -90,6 +100,7 @@ def test_shape_exchange_stays_3d_without_mhc(stub_cpu_device, stub_pipeline_rank
 
 def test_p2pop_path_allocates_ndim_sized_buffers(stub_cpu_device, stub_pipeline_ranks, monkeypatch):
     _set_enable_mhc(monkeypatch, True)
+    monkeypatch.setattr(torch.distributed, "P2POp", _FakeP2POp)
 
     captured = []
     def fake_batch_isend_irecv(ops):
@@ -110,6 +121,7 @@ def test_p2pop_path_allocates_ndim_sized_buffers(stub_cpu_device, stub_pipeline_
 
 def test_p2pop_path_stays_3d_without_mhc(stub_cpu_device, stub_pipeline_ranks, monkeypatch):
     _set_enable_mhc(monkeypatch, False)
+    monkeypatch.setattr(torch.distributed, "P2POp", _FakeP2POp)
 
     captured = []
     def fake_batch_isend_irecv(ops):
