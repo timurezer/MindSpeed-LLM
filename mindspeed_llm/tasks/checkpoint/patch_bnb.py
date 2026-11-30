@@ -7,6 +7,34 @@ from bitsandbytes.cextension import lib
 from bitsandbytes.functional import get_ptr
 
 
+def _plan_dequant_chunks(n: int) -> tuple[int, int]:
+    """Chunk plan (chunks, chunk_numel) for the chunked bf16 dequantize path.
+
+    The prebuilt AscendC kernel (libbitsandbytes_npu.so) is launched with a
+    fixed blockDim=40 and does not guard blocks with blockIdx >= coreNum
+    (unsigned `coreNum - blockIdx` underflows, so ghost blocks run the full
+    singleCoreNumel path and write past the output buffer). coreNum == 40 is
+    guaranteed only when the package count P = numel / blocksize >= 1561, so
+    every kernel call must cover at least 1561 * 64 = 99904 elements. Use
+    MIN_CHUNK = 102400 (1600 packages, multiple of 2560) which also keeps the
+    A/absmax slice pointers 32-byte aligned, and merge a would-be small tail
+    chunk into the previous one. The number of staging pieces targets a fixed
+    staging memory budget (~64 MB fp32) instead of a fixed piece count, so
+    smaller dequantize calls (e.g. per-expert chunks) do not pay a full
+    128-piece launch sequence.
+    """
+    MIN_CHUNK = 102400
+    STAGING_BUDGET = 16 * 1024 * 1024
+    if n <= MIN_CHUNK:
+        return 1, n
+    chunks = max(1, min(128, (n + STAGING_BUDGET - 1) // STAGING_BUDGET))
+    chunk_numel = ((n + chunks - 1) // chunks + 2559) // 2560 * 2560
+    while chunks > 1 and n - chunk_numel * (chunks - 1) < MIN_CHUNK:
+        chunks -= 1
+        chunk_numel = ((n + chunks - 1) // chunks + 2559) // 2560 * 2560
+    return chunks, min(chunk_numel, n)
+
+
 def _patched_dequantize_4bit(
     self,
     A: torch.Tensor,
@@ -79,29 +107,7 @@ def _patched_dequantize_4bit(
         absmax_flat = absmax.to(torch.float32).reshape(-1)
         A_flat = A.reshape(-1)
         out_flat = out.view(-1)
-        # The prebuilt AscendC kernel (libbitsandbytes_npu.so) is launched with a
-        # fixed blockDim=40 and does not guard blocks with blockIdx >= coreNum
-        # (unsigned `coreNum - blockIdx` underflows, so ghost blocks run the full
-        # singleCoreNumel path and write past the output buffer). coreNum == 40 is
-        # guaranteed only when the package count P = numel / blocksize >= 1561, so
-        # every kernel call must cover at least 1561 * 64 = 99904 elements. Use
-        # MIN_CHUNK = 102400 (1600 packages, multiple of 2560) which also keeps the
-        # A/absmax slice pointers 32-byte aligned, and merge a would-be small tail
-        # chunk into the previous one. The number of staging pieces targets a fixed
-        # staging memory budget (~64 MB fp32) instead of a fixed piece count, so
-        # smaller dequantize calls (e.g. per-expert chunks) do not pay a full
-        # 128-piece launch sequence.
-        MIN_CHUNK = 102400
-        STAGING_BUDGET = 16 * 1024 * 1024
-        if n <= MIN_CHUNK:
-            chunks, chunk_numel = 1, n
-        else:
-            chunks = max(1, min(128, (n + STAGING_BUDGET - 1) // STAGING_BUDGET))
-            chunk_numel = ((n + chunks - 1) // chunks + 2559) // 2560 * 2560
-            while chunks > 1 and n - chunk_numel * (chunks - 1) < MIN_CHUNK:
-                chunks -= 1
-                chunk_numel = ((n + chunks - 1) // chunks + 2559) // 2560 * 2560
-            chunk_numel = min(chunk_numel, n)
+        chunks, chunk_numel = _plan_dequant_chunks(n)
         staging = torch.empty(chunk_numel, dtype=torch.float32, device=out.device)
         stream = torch.npu.current_stream()
         for start in range(0, n, chunk_numel):
