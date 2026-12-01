@@ -47,7 +47,8 @@ def test_nf4_store_writes_packed_uint8_and_quant_state_keys():
 
     for sidecar in ("absmax", "quant_map", "quant_state.bitsandbytes__nf4"):
         assert f"layer.weight.{sidecar}" in state_dict, state_dict.keys()
-    assert state_dict["layer.weight.absmax"].dtype == torch.float32
+    # the bnb npu build stores block scales in the input dtype
+    assert state_dict["layer.weight.absmax"].dtype == torch.bfloat16
     assert state_dict["layer.weight.quant_map"].dtype == torch.float32
 
 
@@ -65,7 +66,7 @@ def test_nf4_roundtrip_matches_input_within_quantization_noise():
         requires_grad=False,
         device="npu",
     )
-    dequant = bnb.functional.dequantize_4bit(restored.data, restored.quant_state)
+    dequant = bnb.functional.dequantize_4bit(restored.data, restored.quant_state).cpu()
     assert dequant.shape == weight.shape
     # nf4 is lossy (~1% relative for gaussian data) but must not be garbage
     rel_err = (dequant.float() - weight.float()).norm() / weight.float().norm()
