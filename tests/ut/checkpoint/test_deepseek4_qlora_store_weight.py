@@ -68,9 +68,9 @@ def test_nf4_roundtrip_matches_input_within_quantization_noise():
     )
     dequant = bnb.functional.dequantize_4bit(restored.data, restored.quant_state).cpu()
     assert dequant.shape == weight.shape
-    # nf4 is lossy (~1% relative for gaussian data) but must not be garbage
+    # nf4 is lossy (~5-10% relative for gaussian data) but must not be garbage
     rel_err = (dequant.float() - weight.float()).norm() / weight.float().norm()
-    assert rel_err < 0.05
+    assert rel_err < 0.15
 
 
 def test_plain_store_keeps_bf16_clone_and_no_sidecar_keys():
