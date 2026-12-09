@@ -488,10 +488,7 @@ def grouped_gemm_util_ops_gmm(a, b, batch_sizes, trans_b=False, gemm_fusion=Fals
     if trans_b:
         b = b.t()
     group_list = torch.cumsum(batch_sizes, dim=0).to('npu')
-    if isinstance(group_list, (torch.Tensor, type(None))):
-        group_list_data_type = 1
-    else:
-        group_list_data_type = 0
+    group_list_data_type = 1
     group_args = (group_list, 0, gemm_fusion, 0, group_list_data_type)
     return WeightNf4QuantGMMFunction.apply(original_weight, a, b, bias=None, group_args=group_args)
 
