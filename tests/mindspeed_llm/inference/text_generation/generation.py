@@ -80,7 +80,8 @@ def broadcast_from_last_to_first_pipeline_stage(size, dtype, tensor=None):
 
 def copy_from_last_to_first_pipeline_stage(size, dtype, tensor=None):
     """Copy tensor values from last stage into the first stage.
-    Note that the input tensor is updated in place."""
+    Note that the input tensor is updated in place.
+    """
 
     is_last_stage = mpu.is_pipeline_last_stage()
     is_first_stage = mpu.is_pipeline_first_stage()

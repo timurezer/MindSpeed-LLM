@@ -28,7 +28,8 @@ logging.basicConfig(level=logging.INFO)
 
 def _vocab_size_with_padding(orig_vocab_size, args, logging_enabled=True):
     """Pad vocab size so it is divisible by model parallel size and
-    still having GPU friendly size."""
+    still having GPU friendly size.
+    """
     after = orig_vocab_size
     multiple = args.make_vocab_size_divisible_by * args.tensor_model_parallel_size
 

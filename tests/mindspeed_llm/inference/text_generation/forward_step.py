@@ -43,7 +43,8 @@ def inference_forward_step_init_wrapper(fn):
 class ForwardStep:
     """Forward step function with all the communications.
     We use a class here to hide the inference parameters
-    from the outside caller."""
+    from the outside caller.
+    """
 
     def __init__(
         self,
@@ -70,7 +71,8 @@ class ForwardStep:
 
     def __call__(self, tokens, position_ids, attention_mask, recv_buffer_seq_length=None):
         """Invocation of the forward methods. Note that self.inference_context
-        is being modified by the forward step."""
+        is being modified by the forward step.
+        """
         # Pipelining case.
         # This runs only if current_batch_x_seqlen > args.inference_batch_times_seqlen_threshold
         # and requires setting args.pipeline_model_parallel > 1. The batch will be split into

@@ -58,7 +58,8 @@ def linear_with_frozen_weight_backward(ctx, grad_output):
 
 def expert_dequant_recompute_enabled():
     """--expert-dequant-recompute: dequantize the NF4 expert weights locally in forward and
-    again in backward instead of keeping the full bf16 copies in the autograd graph."""
+    again in backward instead of keeping the full bf16 copies in the autograd graph.
+    """
     return bool(getattr(get_args(), 'expert_dequant_recompute', False))
 
 

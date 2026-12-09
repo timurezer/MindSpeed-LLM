@@ -47,7 +47,8 @@ def _set_enable_mhc(monkeypatch, enabled):
 
 class _FakeP2POp:
     """P2POp construction checks the default process group; we only need the
-    tensor each op carries, so record it without touching torch.distributed."""
+    tensor each op carries, so record it without touching torch.distributed.
+    """
 
     def __init__(self, op, tensor, peer):
         self.op = op
@@ -57,7 +58,8 @@ class _FakeP2POp:
 
 def _ring_exchange_copy(**kwargs):
     """Fake ring exchange: each rank's send tensor is delivered to the peer's
-    recv tensor, so the receiver sees the sender's full shape."""
+    recv tensor, so the receiver sees the sender's full shape.
+    """
     pairs = (
         (kwargs["tensor_send_prev"], kwargs["tensor_recv_prev"]),
         (kwargs["tensor_send_next"], kwargs["tensor_recv_next"]),
